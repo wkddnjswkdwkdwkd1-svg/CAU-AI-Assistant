@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ notice.title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="container">
+            <h2>CAU AI Assistant</h2>
+        </div>
+    </header>
+
+    <main class="detail-page">
+        <section class="notice-card">
+
+            <div class="notice-header">
+                <p class="notice-label">
+                    전자전기공학부 공지사항
+                </p>
+
+                <h1 class="notice-title">
+                    {{ notice.title }}
+                </h1>
+            </div>
+
+            <hr class="notice-divider">
+
+            <div class="notice-content">
+                {{ notice.content | safe }}
+            </div>
+
+            <div class="notice-footer">
+                <a class="back-button" href="/">
+                    ← 공지 목록으로 돌아가기
+                </a>
+            </div>
+
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CAU AI Assistant</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="header-inner">
+            <h1>CAU AI Assistant</h1>
+
+            <p>
+                중앙대학교 전자전기공학부 학생을 위한
+                통합 정보 대시보드
+            </p>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="intro-section">
+            <div>
+                <p class="intro-label">Opportunity Dashboard</p>
+
+                <h2>
+                    필요한 정보를<br>
+                    한눈에 확인하세요
+                </h2>
+
+                <p class="intro-description">
+                    학과 공지부터 채용, 공모전, 교육·실습 정보까지
+                    한곳에서 확인할 수 있습니다.
+                </p>
+            </div>
+
+            <div class="summary-card">
+                <span>현재 등록된 정보</span>
+                <strong>{{ items|length }}</strong>
+                <p>{{ selected_category }}</p>
+            </div>
+        </section>
+
+        <nav class="category-menu">
+            {% for category in categories %}
+                <a
+                    href="{{ url_for('home', category=category) }}"
+                    class="category-button
+                    {% if category == selected_category %}active{% endif %}"
+                >
+                    {{ category }}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">Latest Information</p>
+                    <h2>{{ selected_category }}</h2>
+                </div>
+
+                <span class="item-count">
+                    총 {{ items|length }}개
+                </span>
+            </div>
+
+            <div class="notice-list">
+                {% for item in items %}
+                    <article class="notice-card">
+                        <div class="notice-meta">
+                            <span class="category-badge">
+                                {{ item.category }}
+                            </span>
+
+                            <span class="notice-source">
+                                {{ item.source }}
+                            </span>
+                        </div>
+
+                        <h3>
+                            <a
+                                href="{{ url_for(
+                                    'notice_detail',
+                                    notice_id=item.id
+                                ) }}"
+                            >
+                                {{ item.title }}
+                            </a>
+                        </h3>
+
+                        <div class="notice-bottom">
+                            <span class="notice-date">
+                                {{ item.date }}
+                            </span>
+
+                            <a
+                                class="detail-link"
+                                href="{{ url_for(
+                                    'notice_detail',
+                                    notice_id=item.id
+                                ) }}"
+                            >
+                                자세히 보기 →
+                            </a>
+                        </div>
+                    </article>
+
+                {% else %}
+                    <div class="empty-message">
+                        <div class="empty-icon">+</div>
+
+                        <h3>아직 등록된 정보가 없습니다</h3>
+
+                        <p>
+                            해당 카테고리의 정보를 준비하고 있습니다.
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>CAU AI Assistant</p>
+    </footer>
+</body>
+</html>
