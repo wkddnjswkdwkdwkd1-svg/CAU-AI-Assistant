@@ -1,6 +1,11 @@
+from datetime import datetime
+
 from flask import Flask, render_template, request
 
 from crawler.eee import get_notice_detail, get_notices
+from crawler.semi import get_semi_programs
+from crawler.spta import get_spta_programs
+from crawler.isrc import get_isrc_programs
 
 
 app = Flask(__name__)
@@ -21,13 +26,38 @@ def home():
 
     notices = get_notices()
 
+    try:
+        isrc_programs = get_isrc_programs()
+    except Exception as error:
+        print("ISRC 크롤링 오류:", error)
+        isrc_programs = []
+
+    try:
+        semi_programs = get_semi_programs()
+    except Exception as error:
+        print("SEMI 크롤링 오류:", error)
+        semi_programs = []
+
+    try:
+        spta_programs = get_spta_programs()
+    except Exception as error:
+        print("SPTA 크롤링 오류:", error)
+        spta_programs = []
+
+    all_items = notices + semi_programs + spta_programs + isrc_programs
+
+    all_items.sort(
+        key=lambda item: item.get("sort_date", datetime.min),
+        reverse=True
+    )
+
     if selected_category == "전체":
-        items = notices
+        items = all_items
     else:
         items = [
-            notice
-            for notice in notices
-            if notice["category"] == selected_category
+            item
+            for item in all_items
+            if item["category"] == selected_category
         ]
 
     return render_template(

@@ -79,40 +79,137 @@
                 {% for item in items %}
                     <article class="notice-card">
                         <div class="notice-meta">
-                            <span class="category-badge">
-                                {{ item.category }}
-                            </span>
+                        <span class="category-badge">
+                            {{ item.category }}
+                        </span>
 
-                            <span class="notice-source">
-                                {{ item.source }}
-                            </span>
-                        </div>
+                        {% if item.get("status") %}
+                            <span class="status-badge
+                            {% if item.status == '모집 중' %}
+                recruiting
+                            {% else %}
+                closed
+                            {% endif %}
+                        ">
+                            {{ item.status }}
+                        </span>
+                        
+                    {% endif %}
 
-                        <h3>
-                            <a
-                                href="{{ url_for(
-                                    'notice_detail',
-                                    notice_id=item.id
-                                ) }}"
-                            >
-                                {{ item.title }}
-                            </a>
+    <span class="notice-source">
+        {{ item.source }}
+    </span>
+</div>
+<h3>
+    {% if item.category == "학과공지" %}
+        <a
+            href="{{ url_for(
+                'notice_detail',
+                notice_id=item.id
+            ) }}"
+        >
+            {{ item.title }}
+        </a>
+    {% else %}
+        <a
+            href="{{ item.link }}"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            {{ item.title }}
+        </a>
+    {% endif %}
+</h3>
+
+{% if item.get("info") %}
+<p class="notice-info">
+    📍 {{ item.info }}
+</p>
+{% endif %}
+
+{% if item.get("period") %}
+<p class="notice-period">
+    📅 {{ item.period }}
+</p>
+{% endif %}
+
+{% if item.category != "학과 공지" %}
+<a
+    href="{{ item.link }}"
+    target="_blank"
+    class="apply-button"
+>
+    신청하기 →
+</a>
+{% endif %}
+
+{% if item.get("info") %}
+    <p class="notice-info">
+        📍 {{ item.info }}
+    </p>
+{% endif %}
+
+{% if item.get("period") %}
+    <p class="notice-period">
+        📅 {{ item.period }}
+    </p>
+{% endif %}
+
+{% if item.get("description") %}
+    <p class="notice-description">
+        ⏱️ {{ item.description }}
+    </p>
+{% endif %}
+
+{% if item.get("price") %}
+    <p class="notice-price">
+        💳 {{ item.price }}
+    </p>
+{% endif %}
+
+{% if item.get("receive_period") %}
+    <p class="notice-period">
+        📝 접수기간: {{ item.receive_period }}
+    </p>
+{% endif %}
                         </h3>
+
+                        {% if item.get("info") %}
+                            <p class="notice-info">
+                                {{ item.info }}
+                            </p>
+                        {% endif %}
 
                         <div class="notice-bottom">
                             <span class="notice-date">
-                                {{ item.date }}
+                                {% if item.get("date") %}
+                                    {{ item.date }}
+                                {% elif item.get("period") %}
+                                    사전등록기간:
+                                    {{ item.period }}
+                                {% endif %}
                             </span>
 
-                            <a
-                                class="detail-link"
-                                href="{{ url_for(
-                                    'notice_detail',
-                                    notice_id=item.id
-                                ) }}"
-                            >
-                                자세히 보기 →
-                            </a>
+                            {% if item.category == "학과공지" %}
+                                <a
+                                    class="detail-link"
+                                    href="{{ url_for(
+                                        'notice_detail',
+                                        notice_id=item.id
+                                    ) }}"
+                                >
+                                    자세히 보기 →
+                                </a>
+                            {% else %}
+                                <a
+                                    class="detail-link"
+                                    href="{{ item.link }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    신청 페이지 →
+                                </a>
+                            {% endif %}
                         </div>
                     </article>
 

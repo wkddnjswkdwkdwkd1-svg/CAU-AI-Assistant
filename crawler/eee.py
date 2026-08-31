@@ -2,6 +2,8 @@ import re
 
 import requests
 from bs4 import BeautifulSoup
+from datetime import datetime
+from urllib.parse import urljoin
 
 
 URL = "https://e3home.cau.ac.kr/em/em_1.php"
@@ -22,6 +24,7 @@ def get_notices():
         if title_tag is None or date_tag is None:
             continue
 
+
         href = title_tag.get("href", "")
         match = re.search(r"\d+", href)
 
@@ -29,17 +32,20 @@ def get_notices():
             continue
 
         notice_id = match.group()
-
+        sort_date = datetime.strptime(
+            date_tag.text.strip(),
+            "%Y.%m.%d"
+        )
         notices.append({
             "id": notice_id,
             "title": title_tag.text.strip(),
             "date": date_tag.text.strip(),
+            "sort_date": sort_date,
             "category": "학과 공지",
             "source": "중앙대학교 전자전기공학부"
         })
 
     return notices
-
 
 def get_notice_detail(notice_id):
     data = {
@@ -55,7 +61,7 @@ def get_notice_detail(notice_id):
         "mode": "",
         "p_pgfile": "/em/em_1.php"
     }
-
+    
     session = requests.Session()
 
     session.get(URL)
@@ -69,7 +75,20 @@ def get_notice_detail(notice_id):
     if title_tag is None or content_tag is None:
         return None
 
+    base_url = "https://e3home.cau.ac.kr"
+
+    for img in content_tag.select("img"):
+        src = img.get("src")
+
+        if src:
+            img["src"] = urljoin(base_url, src)
+
     return {
         "title": title_tag.get_text(" ", strip=True),
         "content": str(content_tag)
     }
+    
+if __name__ == "__main__":
+    notices = get_notices()
+
+    print(notices)
